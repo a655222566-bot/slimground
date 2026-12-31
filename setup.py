@@ -34,7 +34,7 @@ FILES["settings.gradle"] = r'''pluginManagement {
 }
 '''
 FILES["build.gradle"] = r'''plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.11.8'
+    id 'fabric-loom' version '1.21.0-alpha.1'
     id 'maven-publish'
 }
 version = project.mod_version
