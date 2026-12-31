@@ -431,3 +431,509 @@ public class CustomMainMenuScreen extends Screen {
     }
 }
 '''
+FILES["src/main/java/com/slimground/gui/ClickGuiScreen.java"] = r'''package com.slimground.gui;
+import com.slimground.config.ConfigManager;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.ModuleManager;
+import com.slimground.module.setting.*;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+import java.util.List;
+public class ClickGuiScreen extends Screen {
+    private static final String[] TABS = {"Combat", "Movement", "Render", "PVE", "Misc", "Configs"};
+    private int tab = 0, scroll = 0;
+    private String search = "";
+    private static final int WIN_W = 420, WIN_H = 250, TAB_W = 90;
+    public ClickGuiScreen() { super(Text.literal("SlimGround")); }
+    private Category cat() { return Category.values()[Math.min(tab, Category.values().length - 1)]; }
+    @Override public void render(DrawContext ctx, int mx, int my, float delta) {
+        Theme t = Theme.current;
+        int wx = (this.width - WIN_W) / 2, wy = (this.height - WIN_H) / 2;
+        ctx.fill(wx, wy, wx + WIN_W, wy + WIN_H, t.bg);
+        ctx.fill(wx, wy, wx + TAB_W, wy + WIN_H, t.panel);
+        ctx.fill(wx + 8, wy + 8, wx + 22, wy + 22, t.accent);
+        int ty = wy + 34;
+        for (int i = 0; i < TABS.length; i++) {
+            boolean sel = i == tab;
+            if (sel) ctx.fill(wx, ty, wx + TAB_W, ty + 20, t.line);
+            ctx.drawText(this.textRenderer, TABS[i], wx + 10, ty + 6, sel ? t.accent : t.text, false);
+            ty += 22;
+        }
+        ctx.fill(wx + TAB_W + 8, wy + 8, wx + WIN_W - 8, wy + 24, t.panel);
+        ctx.drawText(this.textRenderer, search.isEmpty() ? "Поиск модулей" : search, wx + TAB_W + 14, wy + 12, t.sub, false);
+        if (tab == TABS.length - 1) {
+            renderConfigs(ctx, wx + TAB_W + 12, wy + 36, t);
+        } else {
+            List<Module> mods = ModuleManager.getByCategory(cat()).stream()
+                .filter(m -> search.isEmpty() || m.getName().toLowerCase().contains(search.toLowerCase())).toList();
+            int colW = (WIN_W - TAB_W - 24) / 2, sx = wx + TAB_W + 8, sy = wy + 32 - scroll;
+            for (int i = 0; i < mods.size(); i++) {
+                Module m = mods.get(i);
+                int cx = sx + (i % 2) * (colW + 8), cy = sy + (i / 2) * 46;
+                if (cy < wy + 28 || cy > wy + WIN_H - 44) continue;
+                ctx.fill(cx, cy, cx + colW, cy + 40, t.panel);
+                ctx.drawText(this.textRenderer, m.getName(), cx + 6, cy + 6, t.text, false);
+                ctx.drawText(this.textRenderer, m.getDescription(), cx + 6, cy + 18, t.sub, false);
+                int tx = cx + colW - 30, yy = cy + 8;
+                ctx.fill(tx, yy, tx + 24, yy + 12, m.isEnabled() ? t.accent : t.line);
+                ctx.fill(tx + (m.isEnabled() ? 12 : 0), yy, tx + (m.isEnabled() ? 24 : 12), yy + 12, t.text);
+            }
+        }
+        super.render(ctx, mx, my, delta);
+    }
+    private void renderConfigs(DrawContext ctx, int x, int y, Theme t) {
+        ctx.drawText(this.textRenderer, "Имя: " + ModuleManager.configName, x, y, t.text, false);
+        String[] acts = {"Save", "Load", "Delete"};
+        for (int i = 0; i < 3; i++) {
+            int bx = x + i * 70;
+            ctx.fill(bx, y + 16, bx + 64, y + 32, t.line);
+            ctx.drawText(this.textRenderer, acts[i], bx + 10, y + 20, t.text, false);
+        }
+        int ly = y + 40;
+        for (String c : ConfigManager.list()) {
+            ctx.fill(x, ly, x + 200, ly + 18, t.panel);
+            ctx.drawText(this.textRenderer, c, x + 6, ly + 5, t.text, false);
+            ly += 20;
+            if (ly > y + 170) break;
+        }
+    }
+    @Override public boolean mouseClicked(double mx, double my, int button) {
+        int wx = (this.width - WIN_W) / 2, wy = (this.height - WIN_H) / 2;
+        int ty = wy + 34;
+        for (int i = 0; i < TABS.length; i++) {
+            if (mx >= wx && mx <= wx + TAB_W && my >= ty && my <= ty + 20) { tab = i; scroll = 0; return true; }
+            ty += 22;
+        }
+        if (tab == TABS.length - 1) {
+            int x = wx + TAB_W + 12, y = wy + 36;
+            if (my >= y + 16 && my <= y + 32) for (int i = 0; i < 3; i++) {
+                int bx = x + i * 70;
+                if (mx >= bx && mx <= bx + 64) {
+                    String n = ModuleManager.configName;
+                    if (i == 0) ConfigManager.save(n);
+                    else if (i == 1) ConfigManager.load(n);
+                    else ConfigManager.delete(n);
+                    return true;
+                }
+            }
+            return true;
+        }
+        List<Module> mods = ModuleManager.getByCategory(cat()).stream()
+            .filter(m -> search.isEmpty() || m.getName().toLowerCase().contains(search.toLowerCase())).toList();
+        int colW = (WIN_W - TAB_W - 24) / 2, sx = wx + TAB_W + 8, sy = wy + 32 - scroll;
+        for (int i = 0; i < mods.size(); i++) {
+            Module m = mods.get(i);
+            int cx = sx + (i % 2) * (colW + 8), cy = sy + (i / 2) * 46;
+            if (mx >= cx && mx <= cx + colW && my >= cy && my <= cy + 40) {
+                if (button == 0) m.toggle();
+                else if (button == 1 && !m.getSettings().isEmpty()) {
+                    Setting<?> s = m.getSettings().get(0);
+                    if (s instanceof BooleanSetting b) b.setValue(!b.getValue());
+                    else if (s instanceof ModeSetting ms) ms.next();
+                    else if (s instanceof NumberSetting ns) ns.setValue(Math.min(ns.max, ns.getValue() + 1));
+                }
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+    @Override public boolean mouseScrolled(double mx, double my, double h, double v) { scroll = Math.max(0, scroll - (int)(v * 20)); return true; }
+    @Override public boolean charTyped(char chr, int modifiers) {
+        if (chr >= 32 && chr < 127) { if (tab == TABS.length - 1) ModuleManager.configName += chr; else search += chr; return true; }
+        return super.charTyped(chr, modifiers);
+    }
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == 259) { if (tab == TABS.length - 1 && !ModuleManager.configName.isEmpty()) ModuleManager.configName = ModuleManager.configName.substring(0, ModuleManager.configName.length() - 1); else if (!search.isEmpty()) search = search.substring(0, search.length() - 1); return true; }
+        if (keyCode == 256) { close(); return true; }
+        if (keyCode == 295) { Theme.next(); return true; }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+}
+'''
+FILES["src/main/java/com/slimground/hud/HudManager.java"] = r'''package com.slimground.hud;
+import com.slimground.SlimGround;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import java.util.ArrayList; import java.util.List;
+public class HudManager {
+    public static final List<HudElement> ELEMENTS = new ArrayList<>();
+    public static boolean editing = false;
+    public static void init() {
+        ELEMENTS.clear();
+        ELEMENTS.add(new TopHud());
+        ELEMENTS.add(new Watermark());
+        ELEMENTS.add(new TargetHud());
+        ELEMENTS.add(new EffectHud());
+    }
+    public static void render(DrawContext ctx) {
+        MinecraftClient mc = SlimGround.mc;
+        if (mc == null || mc.getWindow() == null) return;
+        for (HudElement e : ELEMENTS) if (e.enabled) e.render(ctx, mc.getWindow().getScaledWidth(), mc.getWindow().getScaledHeight());
+    }
+}
+'''
+FILES["src/main/java/com/slimground/hud/HudElement.java"] = r'''package com.slimground.hud;
+import net.minecraft.client.gui.DrawContext;
+public abstract class HudElement {
+    public String name; public boolean enabled = true;
+    public HudElement(String name) { this.name = name; }
+    public abstract void render(DrawContext ctx, int sw, int sh);
+}
+'''
+FILES["src/main/java/com/slimground/hud/TopHud.java"] = r'''package com.slimground.hud;
+import com.slimground.SlimGround;
+import com.slimground.util.RenderUtil;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+public class TopHud extends HudElement {
+    private static final int BG = 0x99000000, ACCENT = 0xFFAA66FF, TEXT = 0xFFFFFFFF, SUB = 0xFFAAAAAA;
+    public TopHud() { super("TopHud"); }
+    @Override public void render(DrawContext ctx, int sw, int sh) {
+        MinecraftClient mc = SlimGround.mc; if (mc == null || mc.player == null) return;
+        int w = 260, x = sw / 2 - w / 2, y = 6;
+        ctx.fill(x, y, x + w, y + 42, BG);
+        ctx.fill(x + 6, y + 7, x + 32, y + 33, 0xFF1A0F2E);
+        ctx.fill(x + 12, y + 13, x + 26, y + 27, ACCENT);
+        RenderUtil.drawGradientText(ctx, SlimGround.NAME, x + 38, y + 8, 0xFFAA66FF, 0xFF4FD1C5);
+        ctx.drawText(mc.textRenderer, mc.getSession().getUsername(), x + 38, y + 20, TEXT, false);
+        int fps = mc.getCurrentFps();
+        ctx.drawText(mc.textRenderer, fps + " FPS | 0 CPS | 0 ms", x + 120, y + 20, SUB, false);
+        ctx.fill(x + w - 26, y + 8, x + w - 8, y + 26, 0xFF1A0F2E);
+        ctx.fill(x + w - 22, y + 12, x + w - 12, y + 22, ACCENT);
+    }
+}
+'''
+FILES["src/main/java/com/slimground/hud/Watermark.java"] = r'''package com.slimground.hud;
+import com.slimground.SlimGround;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+public class Watermark extends HudElement {
+    public Watermark() { super("Watermark"); }
+    @Override public void render(DrawContext ctx, int sw, int sh) {
+        MinecraftClient mc = SlimGround.mc; if (mc == null) return;
+        ctx.fill(8, 8, 150, 24, 0x99000000);
+        ctx.drawText(mc.textRenderer, SlimGround.NAME + " 1.0.0", 14, 12, 0xFFAA66FF, false);
+    }
+}
+'''
+FILES["src/main/java/com/slimground/hud/TargetHud.java"] = r'''package com.slimground.hud;
+import com.slimground.SlimGround;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
+public class TargetHud extends HudElement {
+    public static LivingEntity target;
+    public TargetHud() { super("TargetHud"); }
+    @Override public void render(DrawContext ctx, int sw, int sh) {
+        MinecraftClient mc = SlimGround.mc; if (mc == null || target == null || target.isDead()) return;
+        int x = 10, y = 80, w = 130, h = 40;
+        ctx.fill(x, y, x + w, y + h, 0x99000000);
+        ctx.drawText(mc.textRenderer, target.getName().getString(), x + 6, y + 6, 0xFFFFFFFF, false);
+        if (mc.player != null) ctx.drawText(mc.textRenderer, String.format("%.1f m", mc.player.distanceTo(target)), x + 86, y + 6, 0xFFAAAAAA, false);
+        float hp = Math.max(0, target.getHealth() / target.getMaxHealth());
+        ctx.fill(x + 6, y + 22, x + w - 6, y + 28, 0xFF222222);
+        ctx.fill(x + 6, y + 22, x + 6 + (int)((w - 12) * hp), y + 28, 0xFFAA66FF);
+    }
+}
+'''
+FILES["src/main/java/com/slimground/hud/EffectHud.java"] = r'''package com.slimground.hud;
+import com.slimground.SlimGround;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.effect.StatusEffectInstance;
+public class EffectHud extends HudElement {
+    public EffectHud() { super("EffectHud"); }
+    @Override public void render(DrawContext ctx, int sw, int sh) {
+        MinecraftClient mc = SlimGround.mc; if (mc == null || mc.player == null) return;
+        int y = 50, x = 8, w = 140;
+        for (StatusEffectInstance e : mc.player.getStatusEffects()) {
+            String name = e.getEffectType().value().getName().getString();
+            String time = " " + (e.getDuration() / 20) + "s";
+            ctx.fill(x, y, x + w, y + 16, 0x99000000);
+            ctx.drawText(mc.textRenderer, name + time, x + 6, y + 4, 0xFFFFFFFF, false);
+            y += 18;
+            if (y > 110) break;
+        }
+    }
+}
+'''
+FILES["src/main/java/com/slimground/mixin/ChatScreenMixin.java"] = r'''package com.slimground.mixin;
+import com.slimground.command.ChatCommandManager;
+import net.minecraft.client.gui.screen.ChatScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@Mixin(ChatScreen.class)
+public class ChatScreenMixin {
+    @Inject(method = "sendMessage", at = @At("HEAD"), cancellable = true, require = 0)
+    private void onSend(String message, boolean addToHistory, CallbackInfo ci) {
+        if (ChatCommandManager.handle(message)) ci.cancel();
+    }
+}
+'''
+FILES["src/main/java/com/slimground/mixin/TitleScreenMixin.java"] = r'''package com.slimground.mixin;
+import com.slimground.gui.CustomMainMenuScreen;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@Mixin(TitleScreen.class)
+public class TitleScreenMixin {
+    @Inject(method = "init", at = @At("HEAD"), cancellable = true, require = 0)
+    private void onInit(CallbackInfo ci) {
+        MinecraftClient.getInstance().setScreen(new CustomMainMenuScreen());
+        ci.cancel();
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/ModuleManager.java"] = r'''package com.slimground.module;
+import com.slimground.module.combat.*; import com.slimground.module.misc.*;
+import com.slimground.module.movement.*; import com.slimground.module.pve.*;
+import com.slimground.module.render.*;
+import net.minecraft.client.gui.DrawContext;
+import java.util.*;
+public class ModuleManager {
+    private static final List<Module> MODULES = new ArrayList<>();
+    public static Optimized optimized;
+    public static String configName = "default";
+    public static void init() {
+        add(new KillAura()); add(new TriggerBot()); add(new Hitbox());
+        add(new Speed()); add(new MoveFix()); add(new AirStuck()); add(new Sprint()); add(new NoSlow());
+        add(new NoRender()); add(new ESP()); add(new TargetESP()); add(new Trails());
+        add(new TrailParticles()); add(new Trajectories()); add(new CustomSky());
+        add(new KillEffect()); add(new HitBubbles()); add(new Meteors()); add(new Wither());
+        add(new JumpCircle()); add(new ViewModel()); add(new SwingAnimation());
+        add(new Zoom()); add(new NoHurtCam()); add(new Fullbright()); add(new Tracers()); add(new Animation());
+        add(new AutoEat()); add(new AutoTotem()); add(new AutoTool()); add(new AutoRespawn()); add(new AutoFish());
+        optimized = new Optimized();
+        add(optimized);
+        add(new Configs());
+    }
+    public static void add(Module m){ MODULES.add(m); }
+    public static List<Module> getModules(){ return MODULES; }
+    public static List<Module> getByCategory(Category c){ return MODULES.stream().filter(m -> m.getCategory()==c).toList(); }
+    public static Module getByName(String n){ return MODULES.stream().filter(m -> m.getName().equalsIgnoreCase(n)).findFirst().orElse(null); }
+    public static void onTick(){ for(Module m: MODULES) if(m.isEnabled()) try{ m.onTick(); }catch(Exception ignored){} }
+    public static void renderHud(DrawContext ctx){ for(Module m: MODULES) if(m.isEnabled()) try{ m.renderHud(ctx); }catch(Exception ignored){} }
+}
+'''
+FILES["src/main/java/com/slimground/module/combat/KillAura.java"] = r'''package com.slimground.module.combat;
+import com.slimground.hud.TargetHud;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Hand;
+public class KillAura extends Module {
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public NumberSetting range = add(new NumberSetting("Range", 3.0, 1.0, 6.0));
+    public NumberSetting cps = add(new NumberSetting("CPS", 10.0, 1.0, 20.0));
+    public BooleanSetting playersOnly = add(new BooleanSetting("PlayersOnly", true));
+    public BooleanSetting targetLock = add(new BooleanSetting("TargetLock", true));
+    public NumberSetting reachLimit = add(new NumberSetting("ReachLimit", 3.01, 2.5, 3.5));
+    public ModeSetting profile = add(new ModeSetting("Profile", "Legit", "Legit", "SpookyTime", "FunTime", "HvH", "Grim", "Matrix"));
+    private LivingEntity locked;
+    private long lastAttack;
+    public KillAura() { super("KillAura", "Автоатака с TargetLock", Category.COMBAT); }
+    @Override public void onDisable() { locked = null; }
+    @Override public void onTick() {
+        if (mc.player == null || mc.world == null) return;
+        LivingEntity t = resolve();
+        TargetHud.target = t;
+        if (t == null) return;
+        long now = System.currentTimeMillis();
+        if (now - lastAttack >= (long)(1000.0 / cps.getValue())) {
+            lastAttack = now;
+            mc.interactionManager.attackEntity(mc.player, t);
+            mc.player.swingHand(Hand.MAIN_HAND);
+        }
+    }
+    private LivingEntity resolve() {
+        if (targetLock.getValue() && locked != null && !locked.isDead() && mc.player.distanceTo(locked) <= range.getValue() + 1) return locked;
+        LivingEntity best = null; double bestD = Double.MAX_VALUE;
+        for (var e : mc.world.getEntities()) {
+            if (!(e instanceof LivingEntity le) || le == mc.player || le.isDead()) continue;
+            if (playersOnly.getValue() && !(le instanceof PlayerEntity)) continue;
+            double d = mc.player.distanceTo(le);
+            if (d > range.getValue() || d > reachLimit.getValue()) continue;
+            if (d < bestD) { bestD = d; best = le; }
+        }
+        locked = best;
+        return best;
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/combat/TriggerBot.java"] = r'''package com.slimground.module.combat;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.NumberSetting;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Hand;
+public class TriggerBot extends Module {
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public NumberSetting delay = add(new NumberSetting("Delay", 50.0, 0.0, 500.0));
+    private long last = 0;
+    public TriggerBot() { super("TriggerBot", "Атака при наведении", Category.COMBAT); }
+    @Override public void onTick() {
+        if (mc.player == null || mc.crosshairTarget == null) return;
+        if (!(mc.crosshairTarget instanceof net.minecraft.entity.EntityHitResult hit)) return;
+        if (!(hit.getEntity() instanceof LivingEntity le) || le == mc.player) return;
+        long now = System.currentTimeMillis();
+        if (now - last >= delay.getValue()) {
+            last = now;
+            mc.interactionManager.attackEntity(mc.player, le);
+            mc.player.swingHand(Hand.MAIN_HAND);
+        }
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/combat/Hitbox.java"] = r'''package com.slimground.module.combat;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.NumberSetting;
+public class Hitbox extends Module {
+    public static Hitbox INSTANCE;
+    public NumberSetting size = add(new NumberSetting("Size", 1.2, 1.0, 2.5));
+    public Hitbox() { super("Hitbox", "Увеличение хитбоксов", Category.COMBAT); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/movement/Speed.java"] = r'''package com.slimground.module.movement;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+import net.minecraft.client.MinecraftClient;
+public class Speed extends Module {
+    public static Speed INSTANCE;
+    public ModeSetting mode = add(new ModeSetting("Mode", "LegitHop", "LegitHop", "GrimCollide", "Custom", "Strafe", "Bhop"));
+    public NumberSetting speed = add(new NumberSetting("Speed", 1.0, 0.5, 3.0));
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public Speed() { super("Speed", "Гибко настраиваемая скорость", Category.MOVEMENT); INSTANCE = this; }
+    @Override public void onTick() {
+        if (mc.player == null || !isEnabled()) return;
+        if (mc.player.isSneaking() || mc.player.isUsingItem()) return;
+        if (mc.player.isOnGround() && mc.player.input.pressingForward) mc.player.jump();
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/movement/MoveFix.java"] = r'''package com.slimground.module.movement;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.BooleanSetting;
+public class MoveFix extends Module {
+    public static MoveFix INSTANCE;
+    public BooleanSetting strict = add(new BooleanSetting("Strict", true));
+    public MoveFix() { super("MoveFix", "Движение по камере", Category.MOVEMENT); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/movement/AirStuck.java"] = r'''package com.slimground.module.movement;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+import net.minecraft.client.MinecraftClient;
+public class AirStuck extends Module {
+    public static AirStuck INSTANCE;
+    public ModeSetting mode = add(new ModeSetting("Mode", "Smooth", "Smooth", "Hard", "Grim"));
+    public NumberSetting holdTicks = add(new NumberSetting("HoldTicks", 60.0, 10.0, 400.0));
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    private int ticks; private boolean stuck;
+    public AirStuck() { super("AirStuck", "Заморозка в воздухе", Category.MOVEMENT); INSTANCE = this; }
+    @Override public void onDisable() { stuck = false; ticks = 0; }
+    @Override public void onTick() {
+        if (mc.player == null || !isEnabled()) return;
+        if (mc.player.isOnGround()) { stuck = false; ticks = 0; return; }
+        if (mc.player.getVelocity().y < -0.08) { stuck = true; ticks = 0; }
+        if (!stuck) return;
+        ticks++;
+        if (ticks > holdTicks.getValue()) { stuck = false; return; }
+        mc.player.setVelocity(mc.player.getVelocity().x * 0.85, 0, mc.player.getVelocity().z * 0.85);
+        mc.player.fallDistance = 0;
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/movement/Sprint.java"] = r'''package com.slimground.module.movement;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import net.minecraft.client.MinecraftClient;
+public class Sprint extends Module {
+    public static Sprint INSTANCE;
+    public Sprint() { super("Sprint", "Авто-спринт", Category.MOVEMENT); INSTANCE = this; }
+    @Override public void onTick() {
+        if (MinecraftClient.getInstance().player != null && isEnabled()) MinecraftClient.getInstance().player.setSprinting(true);
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/movement/NoSlow.java"] = r'''package com.slimground.module.movement;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.ModeSetting;
+public class NoSlow extends Module {
+    public static NoSlow INSTANCE;
+    public ModeSetting mode = add(new ModeSetting("Mode", "Grim", "Grim", "Modern", "Full"));
+    public NoSlow() { super("NoSlow", "Убрать замедление", Category.MOVEMENT); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/NoRender.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.BooleanSetting;
+public class NoRender extends Module {
+    public static NoRender INSTANCE;
+    public BooleanSetting fire = add(new BooleanSetting("Fire", true));
+    public BooleanSetting particles = add(new BooleanSetting("Particles", true));
+    public BooleanSetting weather = add(new BooleanSetting("Weather", true));
+    public NoRender() { super("NoRender", "Убирает лишние эффекты", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/ESP.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+import com.slimground.util.RenderUtil;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
+public class ESP extends Module {
+    public static ESP INSTANCE;
+    public NumberSetting range = add(new NumberSetting("Range", 64.0, 8.0, 256.0));
+    public BooleanSetting names = add(new BooleanSetting("Names", true));
+    public BooleanSetting health = add(new BooleanSetting("Health", true));
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public ESP() { super("ESP", "Игроки сквозь стены", Category.RENDER); INSTANCE = this; }
+    @Override public void renderHud(DrawContext ctx) {
+        if (!isEnabled() || mc.world == null || mc.player == null) return;
+        for (PlayerEntity p : mc.world.getPlayers()) {
+            if (p == mc.player) continue;
+            double d = mc.player.distanceTo(p);
+            if (d > range.getValue()) continue;
+            int[] s = RenderUtil.worldToScreen(new Vec3d(p.getX(), p.getY() + p.getHeight() + 0.3, p.getZ()));
+            if (s == null) continue;
+            if (names.getValue()) ctx.drawText(mc.textRenderer, p.getName().getString(), s[0] - 20, s[1] - 12, 0xFFFFFFFF, false);
+            if (health.getValue()) {
+                float hp = p.getHealth() / p.getMaxHealth();
+                ctx.fill(s[0] - 20, s[1], s[0] + 20, s[1] + 2, 0xFF222222);
+                ctx.fill(s[0] - 20, s[1], s[0] - 20 + (int)(40 * hp), s[1] + 2, 0xFFAA66FF);
+            }
+        }
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/TargetESP.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class TargetESP extends Module {
+    public static TargetESP INSTANCE;
+    public ModeSetting theme = add(new ModeSetting("Theme", "Души", "Души", "Призраки", "Ромб", "Кольца", "Пламя", "Пульс"));
+    public NumberSetting size = add(new NumberSetting("Size", 0.6, 0.2, 1.5));
+    public TargetESP() { super("TargetESP", "Подсветка цели KillAura", Category.RENDER); INSTANCE = this; }
+}
+'''
