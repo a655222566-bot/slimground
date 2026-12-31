@@ -34,7 +34,7 @@ FILES["settings.gradle"] = r'''pluginManagement {
 }
 '''
 FILES["build.gradle"] = r'''plugins {
-    id 'fabric-loom' version '1.+'
+    id 'fabric-loom' version '1.9-SNAPSHOT'
     id 'maven-publish'
 }
 version = project.mod_version
