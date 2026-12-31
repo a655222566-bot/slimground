@@ -1204,3 +1204,91 @@ public class AutoTool extends Module {
     }
 }
 '''
+FILES["src/main/java/com/slimground/module/pve/AutoRespawn.java"] = r'''package com.slimground.module.pve;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.DeathScreen;
+public class AutoRespawn extends Module {
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public AutoRespawn() { super("AutoRespawn", "Авто-респавн", Category.PVE); }
+    @Override public void onTick() {
+        if (!isEnabled() || mc.player == null) return;
+        if (mc.currentScreen instanceof DeathScreen) { mc.player.requestRespawn(); mc.setScreen(null); }
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/pve/AutoFish.java"] = r'''package com.slimground.module.pve;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.NumberSetting;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.projectile.FishingBobberEntity;
+import net.minecraft.item.Items;
+import net.minecraft.util.Hand;
+public class AutoFish extends Module {
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public NumberSetting delay = add(new NumberSetting("Delay", 200.0, 50.0, 1000.0));
+    private long last = 0;
+    public AutoFish() { super("AutoFish", "Авто-рыбалка", Category.PVE); }
+    @Override public void onTick() {
+        if (mc.player == null || mc.world == null || !isEnabled()) return;
+        if (!mc.player.getMainHandStack().isOf(Items.FISHING_ROD)) return;
+        FishingBobberEntity b = mc.player.fishHook;
+        long now = System.currentTimeMillis();
+        if (b == null) {
+            if (now - last >= delay.getValue()) { mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND); last = now; }
+        } else if (b.getVelocity().lengthSquared() > 0.01) {
+            mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
+            last = now;
+        }
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/misc/Optimized.java"] = r'''package com.slimground.module.misc;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+import net.minecraft.client.MinecraftClient;
+public class Optimized extends Module {
+    public static Optimized INSTANCE;
+    public BooleanSetting fastGraphics = add(new BooleanSetting("FastGraphics", true));
+    public BooleanSetting disableClouds = add(new BooleanSetting("NoClouds", true));
+    public BooleanSetting disableFog = add(new BooleanSetting("NoFog", true));
+    public BooleanSetting disableParticles = add(new BooleanSetting("NoParticles", true));
+    public NumberSetting hudFpsLimit = add(new NumberSetting("HudFpsLimit", 60.0, 15.0, 120.0));
+    public BooleanSetting lowFpsMode = add(new BooleanSetting("LowFpsMode", true));
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    private long lastHud = 0;
+    public Optimized() { super("Optimized", "Гибкая оптимизация", Category.MISC); INSTANCE = this; }
+    @Override public void onTick() {
+        if (mc.options == null || !isEnabled()) return;
+        if (fastGraphics.getValue()) mc.options.getGraphicsMode().setValue(net.minecraft.client.option.GraphicsMode.FAST);
+        if (disableClouds.getValue()) mc.options.getCloudRenderMode().setValue(net.minecraft.client.option.CloudRenderMode.OFF);
+        if (disableFog.getValue()) mc.options.getFogMode().setValue(net.minecraft.client.option.FogMode.OFF);
+    }
+    public boolean canRenderHud() {
+        if (!isEnabled()) return true;
+        long now = System.currentTimeMillis();
+        if (now - lastHud < 1000.0 / hudFpsLimit.getValue()) return false;
+        lastHud = now;
+        return true;
+    }
+    public boolean isLowFps() {
+        return isEnabled() && lowFpsMode.getValue() && mc.getCurrentFps() < 40;
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/misc/Configs.java"] = r'''package com.slimground.module.misc;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+public class Configs extends Module {
+    public static Configs INSTANCE;
+    public Configs() { super("Configs", "Сохранение/удаление конфигов", Category.MISC); INSTANCE = this; }
+}
+'''
+for path, content in FILES.items():
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+print("SlimGround files generated:", len(FILES))
