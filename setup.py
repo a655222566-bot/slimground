@@ -1288,7 +1288,9 @@ public class Configs extends Module {
 }
 '''
 for path, content in FILES.items():
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
 print("SlimGround files generated:", len(FILES))
