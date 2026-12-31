@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "slimground",
+  "version": "${version}",
+  "name": "SlimGround",
+  "description": "SlimGround client",
+  "authors": ["SlimGround"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.slimground.SlimGround"]
+  },
+  "mixins": ["slimground.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
