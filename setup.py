@@ -937,3 +937,270 @@ public class TargetESP extends Module {
     public TargetESP() { super("TargetESP", "Подсветка цели KillAura", Category.RENDER); INSTANCE = this; }
 }
 '''
+FILES["src/main/java/com/slimground/module/render/Trails.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class Trails extends Module {
+    public static Trails INSTANCE;
+    public ModeSetting type = add(new ModeSetting("Type", "Линия", "Линия", "Лента", "Частицы"));
+    public NumberSetting length = add(new NumberSetting("Length", 20.0, 5.0, 60.0));
+    public Trails() { super("Trails", "След за игроками", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/TrailParticles.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class TrailParticles extends Module {
+    public static TrailParticles INSTANCE;
+    public ModeSetting particleType = add(new ModeSetting("Particle", "Душа", "Душа", "Звезда", "Пламя"));
+    public NumberSetting amount = add(new NumberSetting("Amount", 2.0, 1.0, 8.0));
+    public TrailParticles() { super("TrailParticles", "Частицы за игроками", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/Trajectories.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class Trajectories extends Module {
+    public static Trajectories INSTANCE;
+    public BooleanSetting arrows = add(new BooleanSetting("Arrows", true));
+    public BooleanSetting pearls = add(new BooleanSetting("Pearls", true));
+    public BooleanSetting potions = add(new BooleanSetting("Potions", true));
+    public Trajectories() { super("Trajectories", "Траектория снарядов", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/CustomSky.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class CustomSky extends Module {
+    public static CustomSky INSTANCE;
+    public ModeSetting theme = add(new ModeSetting("Theme", "Фиолет", "Фиолет", "Закат", "Душа", "Космос", "Ночь"));
+    public BooleanSetting stars = add(new BooleanSetting("Stars", true));
+    public CustomSky() { super("CustomSky", "Кастомное небо", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/KillEffect.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class KillEffect extends Module {
+    public static KillEffect INSTANCE;
+    public ModeSetting type = add(new ModeSetting("Type", "Взрыв", "Взрыв", "Шахед", "Исчезновение", "Душа"));
+    public NumberSetting size = add(new NumberSetting("Size", 1.0, 0.3, 3.0));
+    public KillEffect() { super("KillEffect", "Эффект убийства", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/HitBubbles.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class HitBubbles extends Module {
+    public static HitBubbles INSTANCE;
+    public ModeSetting type = add(new ModeSetting("Type", "Пузыри", "Пузыри", "Кольцо", "Искры", "Волна"));
+    public NumberSetting size = add(new NumberSetting("Size", 0.6, 0.2, 2.0));
+    public HitBubbles() { super("HitBubbles", "Эффект при ударе", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/Meteors.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class Meteors extends Module {
+    public static Meteors INSTANCE;
+    public ModeSetting type = add(new ModeSetting("Type", "Огонь", "Огонь", "Лёд", "Душа"));
+    public NumberSetting frequency = add(new NumberSetting("Frequency", 1.5, 0.2, 5.0));
+    public Meteors() { super("Meteors", "Падающие метеориты", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/Wither.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class Wither extends Module {
+    public static Wither INSTANCE;
+    public ModeSetting weather = add(new ModeSetting("Weather", "Пепел", "Пепел", "Дождь", "Снег"));
+    public NumberSetting density = add(new NumberSetting("Density", 100.0, 20.0, 400.0));
+    public Wither() { super("Wither", "Кастомная погода", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/JumpCircle.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class JumpCircle extends Module {
+    public static JumpCircle INSTANCE;
+    public NumberSetting radius = add(new NumberSetting("Radius", 1.2, 0.5, 3.0));
+    public NumberSetting duration = add(new NumberSetting("Duration", 600.0, 200.0, 2000.0));
+    public JumpCircle() { super("JumpCircle", "Круг при прыжке", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/ViewModel.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class ViewModel extends Module {
+    public static ViewModel INSTANCE;
+    public NumberSetting rightX = add(new NumberSetting("RightX", 0.0, -1.0, 1.0));
+    public NumberSetting rightY = add(new NumberSetting("RightY", 0.0, -1.0, 1.0));
+    public NumberSetting scale = add(new NumberSetting("Scale", 1.0, 0.5, 1.5));
+    public ViewModel() { super("ViewModel", "Позиция и масштаб рук", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/SwingAnimation.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class SwingAnimation extends Module {
+    public static SwingAnimation INSTANCE;
+    public ModeSetting type = add(new ModeSetting("Type", "Классика", "Классика", "Слеш", "Волна", "Круг"));
+    public NumberSetting speed = add(new NumberSetting("Speed", 1.0, 0.5, 2.0));
+    public SwingAnimation() { super("SwingAnimation", "Анимации удара", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/Zoom.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.NumberSetting;
+import net.minecraft.client.MinecraftClient;
+public class Zoom extends Module {
+    public static Zoom INSTANCE;
+    public NumberSetting zoom = add(new NumberSetting("Zoom", 4.0, 1.5, 10.0));
+    private double oldFov = -1;
+    public Zoom() { super("Zoom", "Приближение", Category.RENDER); INSTANCE = this; }
+    @Override public void onEnable() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.options != null) { oldFov = mc.options.getFov().getValue(); mc.options.getFov().setValue((int)(oldFov / zoom.getValue())); }
+    }
+    @Override public void onDisable() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.options != null && oldFov > 0) mc.options.getFov().setValue((int) oldFov);
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/NoHurtCam.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import net.minecraft.client.MinecraftClient;
+public class NoHurtCam extends Module {
+    public static NoHurtCam INSTANCE;
+    public NoHurtCam() { super("NoHurtCam", "Убирает тряску камеры", Category.RENDER); INSTANCE = this; }
+    @Override public void onTick() {
+        if (MinecraftClient.getInstance().player != null && isEnabled()) MinecraftClient.getInstance().player.hurtTime = 0;
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/Fullbright.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import net.minecraft.client.MinecraftClient;
+public class Fullbright extends Module {
+    public static Fullbright INSTANCE;
+    public Fullbright() { super("Fullbright", "Ночное зрение", Category.RENDER); INSTANCE = this; }
+    @Override public void onEnable() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.options != null) mc.options.getGamma().setValue(10.0);
+    }
+    @Override public void onDisable() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.options != null) mc.options.getGamma().setValue(1.0);
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/Tracers.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class Tracers extends Module {
+    public static Tracers INSTANCE;
+    public NumberSetting range = add(new NumberSetting("Range", 64.0, 8.0, 256.0));
+    public Tracers() { super("Tracers", "Линии к игрокам", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/render/Animation.java"] = r'''package com.slimground.module.render;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.*;
+public class Animation extends Module {
+    public static Animation INSTANCE;
+    public ModeSetting screenType = add(new ModeSetting("ScreenAnim", "Слайд", "Слайд", "Fade", "Масштаб", "Bounce"));
+    public NumberSetting screenSpeed = add(new NumberSetting("ScreenSpeed", 1.0, 0.3, 2.5));
+    public BooleanSetting chunkFade = add(new BooleanSetting("ChunkFade", true));
+    public Animation() { super("Animation", "Плавные анимации", Category.RENDER); INSTANCE = this; }
+}
+'''
+FILES["src/main/java/com/slimground/module/pve/AutoEat.java"] = r'''package com.slimground.module.pve;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.NumberSetting;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.FoodComponent;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
+public class AutoEat extends Module {
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public NumberSetting hungerThreshold = add(new NumberSetting("Hunger", 14.0, 1.0, 20.0));
+    public AutoEat() { super("AutoEat", "Авто-еда", Category.PVE); }
+    @Override public void onTick() {
+        if (mc.player == null || !isEnabled()) return;
+        if (mc.player.getHungerManager().getFoodLevel() > hungerThreshold.getValue()) return;
+        if (mc.player.isUsingItem()) return;
+        for (int i = 0; i < 9; i++) {
+            ItemStack s = mc.player.getInventory().getStack(i);
+            if (s.isEmpty() || !(s.getItem() instanceof net.minecraft.item.Item it)) continue;
+            FoodComponent f = it.getFoodComponent();
+            if (f == null) continue;
+            mc.player.getInventory().selectedSlot = i;
+            mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
+            return;
+        }
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/pve/AutoTotem.java"] = r'''package com.slimground.module.pve;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import com.slimground.module.setting.NumberSetting;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.Items;
+public class AutoTotem extends Module {
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public NumberSetting health = add(new NumberSetting("Health", 10.0, 1.0, 20.0));
+    public AutoTotem() { super("AutoTotem", "Авто-тотем", Category.PVE); }
+    @Override public void onTick() {
+        if (mc.player == null || !isEnabled()) return;
+        if (mc.player.getMainHandStack().isOf(Items.TOTEM_OF_UNDYING)) return;
+        for (int i = 9; i < 36; i++) if (mc.player.getInventory().getStack(i).isOf(Items.TOTEM_OF_UNDYING)) {
+            mc.player.getInventory().selectedSlot = i;
+            return;
+        }
+    }
+}
+'''
+FILES["src/main/java/com/slimground/module/pve/AutoTool.java"] = r'''package com.slimground.module.pve;
+import com.slimground.module.Category;
+import com.slimground.module.Module;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.hit.BlockHitResult;
+public class AutoTool extends Module {
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    public AutoTool() { super("AutoTool", "Лучший инструмент", Category.PVE); }
+    @Override public void onTick() {
+        if (mc.player == null || mc.world == null || !isEnabled()) return;
+        if (!(mc.crosshairTarget instanceof BlockHitResult hit)) return;
+        var st = mc.world.getBlockState(hit.getBlockPos());
+        if (st.isAir()) return;
+        int best = -1; float bs = 1f;
+        for (int i = 0; i < 9; i++) {
+            ItemStack s = mc.player.getInventory().getStack(i);
+            if (s.isEmpty()) continue;
+            float sp = s.getMiningSpeedMultiplier(st);
+            if (sp > bs) { bs = sp; best = i; }
+        }
+        if (best != -1) mc.player.getInventory().selectedSlot = best;
+    }
+}
+'''
